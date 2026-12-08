@@ -90,3 +90,34 @@ Em **Pug → Personalização → Alterar imagem do Pug**, escolhe uma fotografi
 Os clips de exercício incluídos abrem na ficha e funcionam sem Internet. O [inventário de demonstrações](DEMONSTRACOES.md) indica a duração, a fonte e o nome dos exercícios que conservam apenas instruções escritas. As práticas de meditação e os exercícios de comportamento do pet estão em texto nesta edição.
 
 Para atualizar pelo GitHub, carrega a pasta **App** do ZIP no repositório existente, incluindo **App/Interface/demos**. Instala o novo IPA por cima da edição anterior com o mesmo Apple ID e o mesmo identificador efetivo no Sideloadly. Podes exportar primeiro uma cópia JSON em **Pug**.
+
+## Atualização 1.11.2
+
+As 60 fichas de exercício incluem vídeo até 20 segundos, fotografias ou ilustrações. O [inventário de demonstrações](DEMONSTRACOES.md) indica a duração e a fonte de cada vídeo. A ponte de glúteos tem vídeo e fotografias e o tríceps francês com haltere tem duas fotografias.
+
+Para atualizar no navegador, extrai o ZIP e faz dois carregamentos no repositório, pois o GitHub aceita até 100 ficheiros por carregamento.
+
+1. Na cópia extraída no Windows, move a pasta **App/Interface/poses** temporariamente para fora de **App**. Carrega a pasta **App** na raiz do repositório através de **Add file → Upload files** e confirma o commit.
+2. No GitHub, entra em **App/Interface**. Carrega a pasta **poses** diretamente nessa página e confirma o segundo commit. Confirma que as fotografias aparecem em **App/Interface/poses** no GitHub.
+3. Na aba **Actions**, usa a compilação iniciada pelo segundo commit. Instala esse IPA por cima da edição anterior com o mesmo Apple ID e o mesmo identificador efetivo no Sideloadly.
+
+## Atualização 1.11.3
+
+Em **Hoje** ou **Agenda**, escolhe **Criar a partir de imagem → Vários lembretes** e abre a Fototeca ou a Câmara. Na revisão podes corrigir os campos detetados, acrescentar ou retirar entradas e ver o texto reconhecido. Seleciona **Criar lembretes** para guardar o lote. Datas e horas em falta precisam de ser preenchidas. Se a imagem tiver datas sem ano, a app sugere o ano atual para confirmares na revisão.
+
+O campo **Antecedência do aviso** inclui **1 dia antes**, **3 horas antes** e **1 hora antes**. **1 dia antes** corresponde à mesma hora do dia anterior. No lote, **Aplicar a todos** copia a antecedência escolhida para as entradas e podes ajustá-la em cada uma.
+
+Se já tens a versão 1.11.2 no teu repositório, atualiza os ficheiros abaixo nas respetivas pastas. Depois do último commit, usa o novo IPA em **Actions** e instala-o por cima da app existente com o mesmo Apple ID e identificador.
+
+- Em **App**, carrega **Alarms.swift**, **App.swift**, **Info.plist**, **LocalReminders.swift**, **PlannerMedia.swift** e o novo **ReminderTiming.swift**.
+- Em **App/Interface**, carrega **android-style.css**, **index.html**, **model.js**, **ui.js** e o novo **reminders.js**.
+
+## Atualização 1.12.0
+
+O tema Herbário organiza a navegação em **Hoje**, **Agenda**, **Bem-estar** e **Explorar**. Em **Explorar** encontras hábitos, foco, exercício e alimentação, receitas, cuidados do pet, meditação, devocional e definições. Em **Hoje** ou **Agenda**, abre **Nova tarefa** ou **Agendar tarefa** para escrever, ditar ou criar lembretes a partir de uma imagem.
+
+Se o repositório já contém a versão **1.11.3**, extrai o ZIP em Windows e atualiza estes ficheiros nas pastas indicadas. As imagens e os vídeos já incluídos continuam a ser usados.
+
+1. Em **App**, carrega **App.swift** e **Info.plist**.
+2. Em **App/Interface**, carrega **index.html**, **android.js**, **reminders.js**, **settings.js**, **training.js**, **ui.js** e os novos **herbario.css** e **herbario.js**.
+3. Na aba **Actions**, usa a compilação iniciada pelo último commit. No Sideloadly, instala o novo IPA por cima da versão anterior com o mesmo Apple ID e identificador efetivo. Para exportar uma cópia antes da atualização, abre **Pug e definições → Cópia de segurança**.

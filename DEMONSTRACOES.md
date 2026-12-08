@@ -1,75 +1,72 @@
-# Demonstrações incluídas
+# Demonstrações dos exercícios
 
-Foram incluídos 25 clips MP4 locais no catálogo de 60 exercícios. O vídeo apresenta uma amostra do movimento. O tempo de execução do exercício está indicado na ficha.
+O catálogo tem 60 fichas. 34 têm vídeo até 20 segundos e 26 têm fotografia ou ilustração. Os ficheiros estão incluídos na app e funcionam sem Internet.
 
-- [GymPlan / Workout Free Videos](https://github.com/namnq/workout-free-videos) · CC0 1.0, edição v2.0.0. Os originais foram verificados por SHA-256.
-- [Your Move](https://ymove.app/free-exercise-videos) · catálogo gratuito com atribuição na app.
-- [Pexels](https://www.pexels.com/license/) · vídeos de stock usados dentro da aplicação. Os autores aparecem na app.
+## Fontes e adaptação
 
-Os ficheiros foram reencodificados para H.264. Alguns vídeos foram recortados para mostrar o movimento e cumprir o limite de tempo.
+- Os clips de [GymPlan](https://github.com/namnq/workout-free-videos) foram publicados sob CC0. Os clips gratuitos de [Your Move](https://ymove.app/free-exercise-videos) têm crédito na app. Os clips de [Pexels](https://www.pexels.com/license/) foram adaptados para incorporação na app com crédito aos autores.
+- As fotografias de [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) são distribuídas como domínio público pela fonte. Algumas poses usam ilustrações CC0 de [Open Exercise Illustrations](https://github.com/MarvinNazari/exercise-images) ou do Pug Planner.
+- Os excertos marcados DVIDS são apresentados sem áudio e com crédito. [Condições de utilização DVIDS](https://www.dvidshub.net/about/copyright). The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement.
 
-| Exercício | Duração | Fonte |
-| --- | ---: | --- |
-| Agachamento livre (barra) | 8.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
-| Agachamento goblet | 18.00 s | [Exercise video by Your Move](https://ymove.app/free-exercise-videos) |
-| Leg press | 8.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
-| Cadeira extensora | 18.00 s | [Exercise video by Your Move](https://ymove.app/free-exercise-videos) |
-| Cadeira flexora | 6.83 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
-| Cadeira adutora | 8.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
-| Elevação pélvica | 7.04 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
-| Elevação de panturrilha | 8.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
-| Supino reto | 14.84 s | [Exercise video by Your Move](https://ymove.app/free-exercise-videos) |
-| Supino na máquina | 18.00 s | [Exercise video by Your Move](https://ymove.app/free-exercise-videos) |
-| Desenvolvimento de ombros | 18.02 s | [Pavel Danilyuk · Pexels](https://www.pexels.com/video/4367541/) |
-| Elevação lateral | 6.83 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
-| Tríceps na polia | 15.28 s | [Exercise video by Your Move](https://ymove.app/free-exercise-videos) |
-| Tríceps testa | 7.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
-| Puxada frontal | 8.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
-| Pulldown de braços estendidos | 8.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
-| Remada curvada | 8.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
-| Remada baixa | 7.33 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
-| Rosca direta | 8.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
-| Rosca martelo | 13.08 s | [Exercise video by Your Move](https://ymove.app/free-exercise-videos) |
-| Gato-camelo (cat-cow) | 14.60 s | [Yan Krukau · Pexels](https://www.pexels.com/video/8480627/) |
-| Sequência inicial de Tai Chi | 16.00 s | [8 K · Pexels](https://www.pexels.com/video/2881968/) |
-| Agachamento com peso do corpo | 18.00 s | [Katrin Bolovtsova · Pexels](https://www.pexels.com/video/7117089/) |
-| Flexão no chão | 18.00 s | [Yan Krukau · Pexels](https://www.pexels.com/video/8480310/) |
-| Passeio de bicicleta | 10.38 s | [August Domingo · Pexels](https://www.pexels.com/video/11379214/) |
-
-## Fichas com instruções escritas
-
-- Agachamento no Smith
-- Mesa flexora
-- Cadeira abdutora
-- Ponte de glúteos
-- Supino inclinado
-- Tríceps francês
-- Remada na máquina
-- Prancha
-- Abdominal supra
-- Abdominal infra (reverso)
-- Dead bug
-- Bird-dog
-- Anti-rotação (Pallof press)
-- Inclinação lateral cervical
-- Rotação suave de ombros
-- Peitoral na parede/porta
-- Posição da criança
-- Torção de coluna deitada
-- Alongamento de dorsal
-- Flexores do quadril
-- Posterior de coxa
-- Quadríceps em pé
-- Quadríceps deitado
-- Panturrilha na parede
-- Figura 4 (glúteo/piriforme)
-- Uma perna de cada vez
-- Hundreds adaptado
-- Superman em quatro apoios
-- Curl-up de Pilates
-- Concha lateral
-- Ponte de Pilates
-- Elevar e baixar a perna
-- Corrida alternada com caminhada
-- Flexão na parede
-- Caminhada a passo vivo
+| Exercício | Demonstração | Fonte |
+| --- | --- | --- |
+| Agachamento livre (barra) | Vídeo · 8.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
+| Agachamento no Smith | Fotografia | [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) |
+| Agachamento goblet | Vídeo · 18.00 s | [Exercise video by Your Move](https://ymove.app/free-exercise-videos) |
+| Leg press | Vídeo · 8.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
+| Cadeira extensora | Vídeo · 18.00 s | [Exercise video by Your Move](https://ymove.app/free-exercise-videos) |
+| Mesa flexora | Fotografia | [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) |
+| Cadeira flexora | Vídeo · 6.83 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
+| Cadeira abdutora | Fotografia | [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) |
+| Cadeira adutora | Vídeo · 8.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
+| Elevação pélvica | Vídeo · 7.04 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
+| Ponte de glúteos | Vídeo · 10.00 s | [KoolShooters · Pexels](https://www.pexels.com/video/8520042/) |
+| Elevação de panturrilha | Vídeo · 8.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
+| Supino reto | Vídeo · 14.84 s | [Exercise video by Your Move](https://ymove.app/free-exercise-videos) |
+| Supino inclinado | Fotografia | [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) |
+| Supino na máquina | Vídeo · 18.00 s | [Exercise video by Your Move](https://ymove.app/free-exercise-videos) |
+| Desenvolvimento de ombros | Vídeo · 18.02 s | [Pavel Danilyuk · Pexels](https://www.pexels.com/video/4367541/) |
+| Elevação lateral | Vídeo · 6.83 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
+| Tríceps na polia | Vídeo · 15.28 s | [Exercise video by Your Move](https://ymove.app/free-exercise-videos) |
+| Tríceps testa | Vídeo · 7.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
+| Tríceps francês | Fotografia | [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) |
+| Puxada frontal | Vídeo · 8.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
+| Pulldown de braços estendidos | Vídeo · 8.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
+| Remada curvada | Vídeo · 8.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
+| Remada baixa | Vídeo · 7.33 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
+| Remada na máquina | Fotografia | [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) |
+| Rosca direta | Vídeo · 8.00 s | [GymPlan · CC0](https://github.com/namnq/workout-free-videos) |
+| Rosca martelo | Vídeo · 13.08 s | [Exercise video by Your Move](https://ymove.app/free-exercise-videos) |
+| Prancha | Vídeo · 5.46 s | [Quinn Hurt · DVIDS](https://www.dvidshub.net/video/753559/7-foundational-movements-plank) |
+| Abdominal supra | Vídeo · 13.00 s | [Yaroslav Shuraev · Pexels](https://www.pexels.com/video/8472284/) |
+| Abdominal infra (reverso) | Fotografia | [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) |
+| Dead bug | Fotografia | [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) |
+| Bird-dog | Ilustração | [Open Exercise Illustrations · CC0](https://github.com/MarvinNazari/exercise-images) |
+| Anti-rotação (Pallof press) | Fotografia | [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) |
+| Inclinação lateral cervical | Ilustração | Pug Planner |
+| Rotação suave de ombros | Fotografia | [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) |
+| Peitoral na parede/porta | Ilustração | [Open Exercise Illustrations · CC0](https://github.com/MarvinNazari/exercise-images) |
+| Gato-camelo (cat-cow) | Vídeo · 14.60 s | [Yan Krukau · Pexels](https://www.pexels.com/video/8480627/) |
+| Posição da criança | Fotografia | [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) |
+| Torção de coluna deitada | Ilustração | Pug Planner |
+| Alongamento de dorsal | Ilustração | Pug Planner |
+| Flexores do quadril | Fotografia | [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) |
+| Posterior de coxa | Fotografia | [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) |
+| Quadríceps em pé | Ilustração | [Open Exercise Illustrations · CC0](https://github.com/MarvinNazari/exercise-images) |
+| Quadríceps deitado | Ilustração | Pug Planner |
+| Panturrilha na parede | Fotografia | [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) |
+| Figura 4 (glúteo/piriforme) | Ilustração | [Open Exercise Illustrations · CC0](https://github.com/MarvinNazari/exercise-images) |
+| Uma perna de cada vez | Vídeo · 15.00 s | [Fit for Duty · DVIDS](https://www.dvidshub.net/video/154440/fit-duty-pilates-stretch-core) |
+| Hundreds adaptado | Vídeo · 15.00 s | [Fit for Duty · DVIDS](https://www.dvidshub.net/video/154440/fit-duty-pilates-stretch-core) |
+| Superman em quatro apoios | Ilustração | [Open Exercise Illustrations · CC0](https://github.com/MarvinNazari/exercise-images) |
+| Curl-up de Pilates | Fotografia | [Free Exercise DB](https://github.com/yuhonas/free-exercise-db) |
+| Concha lateral | Ilustração | [Open Exercise Illustrations · CC0](https://github.com/MarvinNazari/exercise-images) |
+| Ponte de Pilates | Vídeo · 10.00 s | [KoolShooters · Pexels](https://www.pexels.com/video/8520042/) |
+| Elevar e baixar a perna | Ilustração | [Open Exercise Illustrations · CC0](https://github.com/MarvinNazari/exercise-images) |
+| Corrida alternada com caminhada | Vídeo · 12.78 s | [Pavel Danilyuk · Pexels](https://www.pexels.com/video/4065465/) |
+| Sequência inicial de Tai Chi | Vídeo · 16.00 s | [8 K · Pexels](https://www.pexels.com/video/2881968/) |
+| Flexão na parede | Vídeo · 13.78 s | [Ketut Subiyanto · Pexels](https://www.pexels.com/video/5034321/) |
+| Agachamento com peso do corpo | Vídeo · 18.00 s | [Katrin Bolovtsova · Pexels](https://www.pexels.com/video/7117089/) |
+| Flexão no chão | Vídeo · 18.00 s | [Yan Krukau · Pexels](https://www.pexels.com/video/8480310/) |
+| Caminhada a passo vivo | Vídeo · 10.01 s | [Andres Ayrton · Pexels](https://www.pexels.com/video/6548034/) |
+| Passeio de bicicleta | Vídeo · 10.38 s | [August Domingo · Pexels](https://www.pexels.com/video/11379214/) |

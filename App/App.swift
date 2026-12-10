@@ -20,14 +20,20 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
 final class PlannerController: UIViewController, WKScriptMessageHandler, WKUIDelegate, WKNavigationDelegate, UIImagePickerControllerDelegate, UINavigationControllerDelegate, PHPickerViewControllerDelegate {
     private var web: WKWebView!
+    private let bottomInset = UIView()
     private let speech = AVSpeechSynthesizer()
     private var photoMode = "reminder"
     private var ready = false
     private let reminders = LocalReminders()
     private var interface: URL { Bundle.main.bundleURL.appendingPathComponent("Interface",isDirectory:true) }
+    override var preferredStatusBarStyle: UIStatusBarStyle { .lightContent }
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemBackground
+        view.backgroundColor = UIColor(red: 16/255, green: 56/255, blue: 45/255, alpha: 1)
+        bottomInset.translatesAutoresizingMaskIntoConstraints = false
+        bottomInset.isUserInteractionEnabled = false
+        view.addSubview(bottomInset)
+        applyAppearance(dark: false)
         let config = WKWebViewConfiguration()
         config.allowsInlineMediaPlayback = true
         config.userContentController.add(self,name:"planner")
@@ -43,12 +49,23 @@ final class PlannerController: UIViewController, WKScriptMessageHandler, WKUIDel
         view.addSubview(web)
         let safe = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([web.topAnchor.constraint(equalTo:safe.topAnchor),web.bottomAnchor.constraint(equalTo:safe.bottomAnchor),web.leadingAnchor.constraint(equalTo:safe.leadingAnchor),web.trailingAnchor.constraint(equalTo:safe.trailingAnchor)])
+        NSLayoutConstraint.activate([
+            bottomInset.topAnchor.constraint(equalTo: safe.bottomAnchor),
+            bottomInset.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            bottomInset.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            bottomInset.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+        ])
         web.loadFileURL(interface.appendingPathComponent("index.html"),allowingReadAccessTo:interface)
         reminders.report = { [weak self] s in self?.call("notice",s) }
         UNUserNotificationCenter.current().delegate = reminders
         if #available(iOS 26.0, *) { PlannerAlarms.shared.report = reminders.report }
         NotificationCenter.default.addObserver(self,selector:#selector(active),name:UIApplication.didBecomeActiveNotification,object:nil)
         NotificationCenter.default.addObserver(self,selector:#selector(active),name:UIApplication.significantTimeChangeNotification,object:nil)
+    }
+    private func applyAppearance(dark: Bool) {
+        bottomInset.backgroundColor = dark
+            ? UIColor(red: 38/255, green: 56/255, blue: 46/255, alpha: 1)
+            : UIColor(red: 251/255, green: 245/255, blue: 230/255, alpha: 1)
     }
     @objc private func active() {
         guard ready else { return }
@@ -66,6 +83,7 @@ final class PlannerController: UIViewController, WKScriptMessageHandler, WKUIDel
         guard message.frameInfo.isMainFrame, message.frameInfo.request.url?.isFileURL == true, let body = message.body as? [String:Any] else { return }
         switch body["action"] as? String {
         case "persist": if let json = body["json"] as? String { UserDefaults.standard.set(json,forKey:"plannerData") }
+        case "appearance": applyAppearance(dark: body["dark"] as? Bool ?? false)
         case "ready": ready = true
         case "sync":
             Task {
@@ -109,14 +127,15 @@ final class PlannerController: UIViewController, WKScriptMessageHandler, WKUIDel
         default: break
         }
     }
-    private func recognize(_ bytes: Data?) {
+    private func recognize(_ bytes: Data?, mode: String) {
         guard let bytes else { call("notice","Não foi possível abrir a imagem."); return }
         Task {
             do {
-                let mode = photoMode
                 let result = try await Task.detached { try PlannerMedia.process(bytes, mode: mode) }.value
                 if mode == "reminder" {
                     call("recognized",result)
+                } else if mode == "reminderBatch" {
+                    call("recognizedBatch",result)
                 } else {
                     web.callAsyncJavaScript("window.mediaResult(mode, result)",arguments:["mode":mode,"result":result],in:nil,in:.page,completionHandler:nil)
                 }
@@ -125,13 +144,16 @@ final class PlannerController: UIViewController, WKScriptMessageHandler, WKUIDel
         }
     }
     func picker(_ picker: PHPickerViewController, didFinishPicking results:[PHPickerResult]) {
+        let mode = photoMode
         picker.dismiss(animated:true)
-        results.first?.itemProvider.loadDataRepresentation(forTypeIdentifier:"public.image") { data,_ in DispatchQueue.main.async { self.recognize(data) } }
+        results.first?.itemProvider.loadDataRepresentation(forTypeIdentifier:"public.image") { data,_ in
+            DispatchQueue.main.async { self.recognize(data, mode: mode) }
+        }
     }
     func imagePickerControllerDidCancel(_ picker:UIImagePickerController) { picker.dismiss(animated:true) }
     func imagePickerController(_ picker:UIImagePickerController,didFinishPickingMediaWithInfo info:[UIImagePickerController.InfoKey:Any]) {
         picker.dismiss(animated:true)
-        recognize((info[.originalImage] as? UIImage)?.jpegData(compressionQuality:0.9))
+        recognize((info[.originalImage] as? UIImage)?.jpegData(compressionQuality:0.9), mode: photoMode)
     }
     func webView(_ webView:WKWebView,decidePolicyFor action:WKNavigationAction,decisionHandler:@escaping (WKNavigationActionPolicy)->Void) {
         guard let url = action.request.url else { decisionHandler(.cancel); return }

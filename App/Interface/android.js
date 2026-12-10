@@ -25,14 +25,26 @@ function tabIcon(index) {
  }
  return icon;
 }
-function shortDemo(clip,title){
- const fallback=()=>txt("Sem demonstração disponível até 20 segundos.");
+function poseGallery(poses,title){
+ const ordered=poses.length>1;
+ return el("div","stack exercise-poses",el("strong","","Posição do exercício"),el("div","pose-grid",...poses.map((pose,i)=>{
+   const caption=ordered?"Posição "+(i+1):pose.kind==="photo"?"Fotografia":"Ilustração";
+   const img=el("img");
+   img.src=pose.file;
+   img.alt=title+" · "+caption.toLowerCase();
+   return el("figure","pose-image",img,el("figcaption","sub",caption));
+ })),txt(poses[0].credit),poses[0].notice?txt(poses[0].notice):null);
+}
+function shortDemo(clip,title,poses=[]){
+ const fallback=()=>poses.length?poseGallery(poses,title):txt("Não foi possível carregar a demonstração.");
  if(!clip||clip.seconds<=0||clip.seconds>20)return fallback();
  const player=el("video","exercise-video");
  player.controls=true;player.playsInline=true;player.preload="metadata";
  player.setAttribute("aria-label","Demonstração de "+title);
  const box=el("div","stack",player,txt("Demonstração · "+Math.ceil(clip.seconds)+" s"),
-   clip.credit==="Exercise video by Your Move"?link(clip.credit,"https://ymove.app/"):txt(clip.credit));
+   clip.credit==="Exercise video by Your Move"?link(clip.credit,"https://ymove.app/"):txt(clip.credit),
+   clip.notice?txt(clip.notice):null,
+   poses.length?el("details","","",el("summary","","Ver imagens"),poseGallery(poses,title)):null);
  player.addEventListener("error",()=>box.replaceChildren(fallback()),{once:true});
  player.addEventListener("loadedmetadata",()=>{
    if(!Number.isFinite(player.duration)||player.duration<=0||player.duration>20){player.pause();box.replaceChildren(fallback())}
@@ -42,56 +54,91 @@ function shortDemo(clip,title){
 }
 function workout(sectionName,date=today(),group="") {
  section=sectionName;
+ if(sectionName!=="plan")lastCatalogSection=sectionName;
  trainingDay=date;
  query="";
  filters=group?{group}:{};
  go("Treinos");
 }
 function fitness(){
+ page.append(heading("Os teus treinos"),btn("＋ Treino de hoje",()=>workout("plan"),"primary full-width"),
+   btn("Treinos guardados",savedWorkouts,"full-width"),
+   heading("Catálogo de treinos"),el("div","shortcuts",
+     shortcut("Musculação","Exercícios","weight","sand",()=>workout("strength")),
+     shortcut("Alongar","Alongamentos","leaf","sage",()=>workout("stretch")),
+     shortcut("Pilates","Exercícios","clock","lilac",()=>workout("pilates"))),
+   heading("Treino sem ginásio"),row(...["Corrida","Tai Chi","Calistenia","Caminhada","Ciclismo"].map(g=>
+     btn(g,()=>workout("outdoor",today(),g),"compact"))),
+   el("div","feature-list",feature("Abrir catálogo completo","Exercícios sem ginásio","leaf","sage",()=>workout("outdoor"))),
+   card(feature("Calorias dos alimentos","Pesquisa um alimento ou começa com uma fotografia","camera","clay",()=>go("Calorias dos alimentos")),
+     btn("Abrir calculadora",()=>go("Calorias dos alimentos"),"gold full-width")));
+}
+function savedWorkouts(){
  const saved=Object.keys(data.workouts||{}).filter(d=>data.workouts[d]?.length).sort().reverse();
- page.append(txt("Treinos e alimentação"),
-   panel("sage",heading("Os teus treinos"),btn("Treino de hoje",()=>workout("plan"),"primary"),
-     btn("Treinos guardados",()=>sheet("Treinos guardados",...(saved.length?saved.map(d=>btn(d,()=>{closeSheet();workout("plan",d)})):[txt("Ainda não tens treinos guardados.")])))),
-   panel("blue",heading("Catálogo de treinos"),btn("Musculação",()=>workout("strength")),btn("Alongamentos",()=>workout("stretch")),btn("Pilates",()=>workout("pilates"))),
-   panel("clay",heading("Calorias dos alimentos"),txt("Pesquisa um alimento ou começa com uma fotografia."),btn("Abrir calculadora de calorias",()=>go("Calorias dos alimentos"),"primary")),
-   panel("sand",heading("Treino sem ginásio"),...["Corrida","Tai Chi","Calistenia","Caminhada","Ciclismo"].map(g=>btn(g,()=>workout("outdoor",today(),g))),btn("Ver todas as modalidades",()=>workout("outdoor"))));
+ sheet("Treinos guardados",txt("Escolhe uma data com treino."),
+   saved.length?el("div","feature-list",...saved.map(d=>feature(dateWords(d),data.workouts[d].length+" exercícios",
+     "weight","sage",()=>{closeSheet();workout("plan",d)}))):txt("Ainda não tens treinos guardados."));
 }
 function normalized(s){return String(s).normalize("NFD").replace(/\p{M}/gu,"").toLowerCase()}
 const recipeCategories=["Sem categoria","Tradicional","Saudável"];
 function recipes(){
- const search=input("search"),category=select(recipeCategories,0),saved=el("div","stack"),sites=el("div","stack");
+ const search=input("search"),category=select(["Todas",...recipeCategories],0),saved=el("div","feature-list"),sites=el("div","feature-list"),sitesTitle=heading("Procurar fora da app");
  function update(){
-   const q=search.value.trim(),cat=category.selectedIndex,terms=[q||"receitas",cat?recipeCategories[cat].toLowerCase():""].filter(Boolean).join(" ");
+   const q=search.value.trim(),cat=category.selectedIndex-1,terms=[q||"receitas",cat>0?recipeCategories[cat].toLowerCase():""].filter(Boolean).join(" ");
+   sitesTitle.textContent=q?"Procurar «"+q+"» fora da app":"Procurar fora da app";
    sites.replaceChildren(link("YouTube","https://www.youtube.com/results?search_query="+encodeURIComponent((q?"receita ":"")+terms+" português")),
      link("Teleculinária","https://teleculinaria.pt/?s="+encodeURIComponent(terms)),link("Cozinha Continente","https://cozinha.continente.pt/pesquisa?search="+encodeURIComponent(terms)));
-   const list=Object.values(data.recipes||{}).filter(r=>map(r)&&(!cat||r.category===cat)&&normalized(r.title+" "+r.ingredients).includes(normalized(q))).sort((a,b)=>b.updated-a.updated);
-   saved.replaceChildren(...(list.length?list.map(r=>btn(r.title,()=>recipeEditor(r))):[txt("Nenhuma receita encontrada.")]));
+   const list=Object.values(data.recipes||{}).filter(r=>map(r)&&(cat<0||r.category===cat)&&normalized(r.title+" "+r.ingredients).includes(normalized(q))).sort((a,b)=>b.updated-a.updated);
+   saved.replaceChildren(...(list.length?list.map(r=>feature(r.title,recipeCategories[r.category]||recipeCategories[0],"book",r.category===2?"sage":"clay",()=>recipeEditor(r))):[txt("Nenhuma receita encontrada.")]));
  }
  search.oninput=category.onchange=update;
- page.append(txt("Guarda as tuas receitas e procura novas ideias."),panel("clay",heading("O que queres cozinhar?"),field("Pesquisar receita",search),field("Categoria",category),sites),
-   panel("sand",heading("Receitas guardadas"),btn("Nova receita",()=>recipeEditor(),"primary"),btn("Receita a partir de imagem",()=>pickImage("recipe")),saved));
+ search.placeholder="Pesquisar receita";
+ page.append(field("Pesquisar receita",search),labeledControl("Categoria",pills(category,undefined,"chips")),saved,sitesTitle,sites,
+   formPair(btn("＋ Nova receita",()=>recipeEditor(),"primary"),btn("De imagem",()=>pickImage("recipe"))));
  update();
 }
 function recipeEditor(r={},source=""){
  const title=input("text",r.title||"",160), ingredients=area(r.ingredients||"",12000), preparation=area(r.preparation||"",12000), category=select(recipeCategories,r.category||0);
  title.required=true;
- sheet(r.id?"Editar receita":"Nova receita",source?txt("Revê o texto reconhecido e separa os ingredientes da preparação."):null,
-   form([field("Nome da receita",title),field("Categoria",category),field("Ingredientes",ingredients),field("Preparação",preparation)],()=>{
+ sheet(r.id?"Editar receita":source?"Rever receita":"Nova receita",source?panel("sand",txt("Revê o texto reconhecido e separa os ingredientes da preparação.")):null,
+   form([field("Nome da receita",title),labeledControl("Categoria",pills(category)),
+     source&&ingredients.value.trim()?ingredientReview(ingredients):field("Ingredientes",ingredients),field("Preparação",preparation)],()=>{
      if(!title.value.trim())return;
      const id=r.id||crypto.randomUUID();
      (data.recipes??={})[id]={id,title:title.value.trim(),ingredients:ingredients.value,preparation:preparation.value,category:category.selectedIndex,updated:Date.now()};
      save();closeSheet();go("Receitas");
-   }),r.id?btn("Eliminar receita",()=>{if(confirm("Eliminar esta receita?")){delete data.recipes[r.id];save();closeSheet();render()}}):null);
+   },source?"Guardar receita":"Guardar"),r.id?btn("Eliminar receita",()=>{if(confirm("Eliminar esta receita?")){delete data.recipes[r.id];save();closeSheet();render()}},"danger full-width"):null);
+}
+function ingredientReview(text) {
+ const entries=el("div","feature-list");
+ const ingredients=text.value.split("\n").filter(value=>value.trim());
+ function update(){
+   text.value=Array.from(entries.querySelectorAll("input"),control=>control.value.trim()).filter(Boolean).join("\n");
+ }
+ function add(value=""){
+   const control=input("text",value,12000);
+   const entry=el("div","ingredient-row",control,btn("×",()=>{entry.remove();update()},"sheet-close"));
+   const remove=entry.querySelector("button");
+   remove.setAttribute("aria-label","Retirar ingrediente");
+   control.setAttribute("aria-label","Ingrediente");
+   control.oninput=update;
+   entries.append(entry);
+   return control;
+ }
+ ingredients.forEach(add);
+ text.hidden=true;
+ return el("div","stack",heading("Ingredientes identificados"),text,entries,
+   btn("＋ Adicionar ingrediente",()=>add().focus(),"full-width"));
 }
 function pickImage(mode){
- sheet("Escolher imagem",...["Fototeca","Câmara"].map((label,i)=>btn(label,()=>{
+ sheet("Escolher imagem",el("div","form-pair",...["Fototeca","Câmara"].map((label,i)=>shortcut(label,"",i?"camera":"photo",i?"lilac":"sage",()=>{
    if(!native("photo",{mode,camera:!!i})){notice("Abre a aplicação no iPhone para escolher a imagem.");return}
    closeSheet();
- })));
+ }))));
 }
 let meal=[];
 function food(initial="",suggestedEnergy=null){
- const q=input("search",initial),g=num(100,1,10000),energy=num(suggestedEnergy??0,0,1000),unit=select(["g","ml"],0),results=el("div","stack"),entries=el("div","stack"),estimate=el("strong"),total=el("strong");
+ const q=input("search",initial),g=num(100,1,10000),energy=num(suggestedEnergy??0,0,1000),unit=select(["g","ml"],0),results=el("div","stack"),entries=el("div","meal-entries"),estimate=el("strong","kcal-result"),total=el("strong","meal-total");
  energy.step="any";g.step="any";
  const kcal=()=>Math.round(Number(energy.value)*Number(g.value)/100);
  function drawMeal(){
@@ -106,11 +153,16 @@ function food(initial="",suggestedEnergy=null){
    estimate.textContent=kcal()+" kcal na porção";
  }
  q.oninput=g.oninput=energy.oninput=list;
- page.append(panel("blue",heading("Fotografia do alimento ou rótulo"),btn("Começar com uma fotografia",()=>pickImage("food"))),
-   panel("sand",heading("Alimento e porção"),form([field("Nome do alimento",q),field("Energia (kcal por 100 g ou 100 ml)",energy),field("Quantidade da porção",g),field("Unidade",unit),estimate],()=>{
+ const choose=(camera)=>{if(!native("photo",{mode:"food",camera}))notice("Abre a aplicação no iPhone para escolher a imagem.")};
+ page.append(panel("lilac",el("strong","","Usar uma imagem"),
+   formPair(btn("Fotografar",()=>choose(true),"primary"),btn("Galeria",()=>choose(false))),
+   txt("Fotografa um alimento de cada vez ou o rótulo nutricional.")),
+   heading("Alimento e porção"),form([field("Nome do alimento",q),
+     formPair(field("Energia (kcal por 100 g ou 100 ml)",energy),field("Quantidade da porção",g)),field("Unidade",unit),estimate],()=>{
      if(!q.value.trim()){q.focus();return}
      meal.push({title:q.value.trim(),portion:g.value+" "+unit.options[unit.selectedIndex].text,kcal:kcal()});drawMeal();
-   },"Adicionar à refeição"),el("details","",el("summary","","Pesquisar no catálogo"),results)),panel("clay",heading("Refeição"),total,entries),txt("Fonte: INSA / PortFIR · v7.1"));
+   },"Adicionar à refeição"),el("details","card catalog-food",el("summary","","Pesquisar no catálogo"),results),
+   heading("Refeição"),card(entries,total),txt("Fonte: INSA / PortFIR · v7.1"));
  list();drawMeal();
 }
 let petKind="pet",petDay=today(),vaccineDraft=null;
@@ -118,19 +170,40 @@ const petFields=[["name","Nome do pet"],["species","Espécie e raça"],["chip","
 function pets(){
  const key=petKind,dog=key==="pet",pet=(data[key]??={}),profile=(pet.profile??={}),routine=(pet.routine??={}),vaccines=(pet.vaccines??=[]);
  const labels=dog?["Dar a refeição","Renovar a água","Passear ou brincar","Fazer os cuidados de higiene"]:["Dar a refeição","Renovar a água","Brincar ou explorar","Limpar a caixa de areia"];
- page.append(row(...[["pet","Meu pug"],["cat","Meu cat"]].map(([k,label])=>btn(label,()=>{petKind=k;render()},k===key?"selected":""))),
-   panel("sand",dog?pug():null,heading(profile.name||(dog?"Meu pug":"Meu cat")),profile.species?txt(profile.species):null,btn("Editar perfil",()=>{
+ page.append(el("div","pet-switch",...[["pet","Meu pug"],["cat","Meu cat"]].map(([k,label])=>btn(label,()=>{petKind=k;render()},k===key?"selected":""))),
+   el("section","card pet-profile",el("div","pet-avatar",dog?pug():glyph("paw")),el("div","feature-text",heading(profile.name||(dog?"Meu pug":"Meu cat")),profile.species?txt(profile.species):null,profile.clinic?el("small","",profile.clinic):null),btn("Editar perfil",()=>{
      const fields=petFields.map(([k,label])=>[k,label,k==="notes"?area(profile[k]||"",5000):input("text",profile[k]||"",160)]);
-     sheet("Editar perfil",form(fields.map(([,label,i])=>field(label,i)),()=>{for(const [k,,i] of fields)profile[k]=i.value;save();closeSheet();render()}));
+     openSheet("Editar perfil",[form(fields.map(([,label,i])=>field(label,i)),()=>{for(const [k,,i] of fields)profile[k]=i.value;save();closeSheet();render()})],{subtitle:profile.name||(dog?"Meu pug":"Meu cat")});
    })),
-   panel("sage",heading("Rotina de cuidados"),dayPicker(petDay,v=>{petDay=v;render()}),...labels.map((label,i)=>{
+   heading("Rotina de cuidados"),el("section","card pet-routine",dayPicker(petDay,v=>{petDay=v;render()}),...labels.map((label,i)=>{
      const flag=1<<i,done=!!(routine[petDay]&flag),b=btn((done?"✓ ":"○ ")+label,()=>{routine[petDay]=(routine[petDay]||0)^flag;save();render()},done?"selected":"");
      b.setAttribute("aria-pressed",done);return b;
    })),
-   panel("blue",heading("Vacinas"),btn("Registar vacina",()=>vaccineEditor(pet,{}),"primary"),...vaccines.map(v=>btn(v.title+(v.date?" · "+v.date:""),()=>vaccineEditor(pet,v)))),
-   panel("lilac",heading("Melhores comportamentos do pet"),...CONTENT.petLessons.slice(dog?0:3,dog?3:5).map(([title,description])=>
-     el("section","stack",heading(title),txt(description)))),
-   panel("sand",heading("Dicas de cuidado"),...CONTENT.petTips.slice(dog?0:16,dog?16:27).map(([title,description])=>el("details","",el("summary","",title),txt(description)))));
+   el("div","row spread",heading("Vacinas"),btn("＋ Adicionar",()=>vaccineEditor(pet,{}),"compact")),vaccines.length?el("div","feature-list",...vaccines.map(v=>feature(v.title,[v.date,v.next?"Próxima: "+v.next:""].filter(Boolean).join(" · "),"pen","sand",()=>vaccineEditor(pet,v)))):card(txt("Sem vacinas registadas.")),
+   el("div","feature-list",
+     feature("Melhores comportamentos","Instruções escritas","paw","lilac",()=>showPetCare("lessons")),
+     feature("Dicas de cuidado","Saúde, higiene e rotina","leaf","clay",()=>showPetCare("tips"))));
+}
+
+function showPetCare(target){
+ go("Comportamentos");
+ if(target==="tips")$("#pet-tips").scrollIntoView();
+}
+function petCare(){
+ const dog=petKind==="pet";
+ function accordion([title,description],i){
+   const section=el("details","practice",el("summary","feature",el("span","feature-icon",glyph(i?"leaf":"paw")),
+     el("strong","",title),el("span","feature-arrow",glyph("arrow"))),txt(description));
+   section.dataset.tone=["lilac","sage","sand","clay"][i%4];
+   return section;
+ }
+ const lessons=CONTENT.petLessons.slice(dog?0:3,dog?3:5).map(accordion);
+ const tips=CONTENT.petTips.slice(dog?0:16,dog?16:27).map(accordion);
+ lessons[0].open=true;
+ const tipTitle=heading("Dicas de cuidado");
+ tipTitle.id="pet-tips";
+ page.append(heading("Melhores comportamentos"),el("div","feature-list",...lessons),tipTitle,
+   el("div","feature-list pet-tips",...tips));
 }
 function vaccineEditor(pet,v,original=v){
  vaccineDraft={pet,v,original};
@@ -138,16 +211,21 @@ function vaccineEditor(pet,v,original=v){
  fields[0][2].required=true;
  const photo=typeof v.photo==="string"&&/^[A-Za-z0-9+/=\r\n]+$/.test(v.photo)?el("img","record-photo"):null;
  if(photo){photo.src="data:image/jpeg;base64,"+v.photo;photo.alt="Fotografia do boletim de vacinação"}
- sheet("Registo de vacina",photo,btn("Fotografar ou escolher boletim",()=>{
-   for(const [k,,i] of fields)vaccineDraft.v={...vaccineDraft.v,[k]:i.value};
-   pickImage("vaccine");
- }),form(fields.map(([,label,i])=>field(label,i)),()=>{
+const fieldsByKey=Object.fromEntries(fields.map(([key,label,control])=>[key,field(label,control)]));
+ const cameraButtons=formPair(...["Câmara","Fototeca"].map((label,index)=>btn(label,()=>{
+   for(const [key,,control] of fields)vaccineDraft.v={...vaccineDraft.v,[key]:control.value};
+   if(native("photo",{mode:"vaccine",camera:!index}))closeSheet();
+   else notice("Abre a aplicação no iPhone para escolher a imagem.");
+ })));
+ sheet("Registo de vacina",form([fieldsByKey.title,formPair(fieldsByKey.date,fieldsByKey.next),
+   formPair(fieldsByKey.lot,fieldsByKey.clinic),fieldsByKey.notes,heading("Boletim de vacinação"),
+   photo||el("div","boletim-placeholder","Fotografia do boletim"),cameraButtons],()=>{
    const title=fields[0][2].value.trim();if(!title)return;
    const record={...v,id:original.id||crypto.randomUUID(),...Object.fromEntries(fields.map(([k,,i])=>[k,i.value.trim()]))};
    const index=pet.vaccines.indexOf(original);
    if(index<0)pet.vaccines.push(record);else pet.vaccines[index]=record;
    save();closeSheet();render();
- }),original.id?btn("Eliminar registo",()=>{if(confirm("Eliminar este registo de vacina?")){pet.vaccines=pet.vaccines.filter(x=>x!==original);save();closeSheet();render()}}):null);
+ }),original.id?btn("Eliminar registo",()=>{if(confirm("Eliminar este registo de vacina?")){pet.vaccines=pet.vaccines.filter(x=>x!==original);save();closeSheet();render()}},"danger full-width"):null);
 }
 function recipeFromText(result){
  const [title="",...lines]=result.trim().split(/\r?\n/);
@@ -180,8 +258,8 @@ window.mediaResult=(kind,result)=>{
    const suggestions=[...new Set(labels.map(label=>foods[label]).filter(name=>name&&CONTENT.foods.some(f=>normalized(f.name).includes(normalized(name)))))].slice(0,6);
    go("Calorias dos alimentos");
    sheet("Sugestões da fotografia",txt(suggestions.length||label?"Confirma o alimento e, se fotografaste um rótulo, verifica o valor por 100 g ou 100 ml.":"Não foi possível sugerir um alimento do catálogo."),
-     label?btn("Usar "+label[1]+" kcal do rótulo",()=>{closeSheet();page.replaceChildren(el("h1","","Calorias dos alimentos"));food("",Number(label[1].replace(",",".")))}):null,
-     ...suggestions.map(s=>btn(s,()=>{closeSheet();page.replaceChildren(el("h1","","Calorias dos alimentos"));food(s)})),
+     label?btn("Usar "+label[1]+" kcal do rótulo",()=>{closeSheet();page.replaceChildren();food("",Number(label[1].replace(",",".")))}):null,
+     ...suggestions.map(s=>btn(s,()=>{closeSheet();page.replaceChildren();food(s)})),
      btn("Pesquisar manualmente",closeSheet));
  }
 };

@@ -58,8 +58,8 @@ import UserNotifications
             let cutoff = list.count >= 64 ? list.last?.time : nil
             var added = 0
             while added < 64, let day = calendar.date(byAdding:.day,value:n,to:start),
-                  let due = calendar.date(bySettingHour:hm[0],minute:hm[1],second:0,of:day) {
-                let fire = due.addingTimeInterval(-Double(offset*60))
+                  let due = calendar.date(bySettingHour:hm[0],minute:hm[1],second:0,of:day),
+                  let fire = ReminderTiming.fireDate(for:due,minutes:offset,calendar:calendar) {
                 if let cutoff, fire >= cutoff { break }
                 let stamp = format.string(from:day)
                 if fire > now && done[stamp] != true {

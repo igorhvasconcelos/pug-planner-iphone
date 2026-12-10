@@ -1,5 +1,10 @@
 "use strict";
 const repeats=["Não repetir","Diariamente","Semanalmente"], priorities=["Baixa","Média","Alta"], modes=["Rotina e autocuidado","Produtividade e trabalho","Misto"];
+const reminderOptions=[
+ [-1,"Sem lembrete"],[0,"Na hora"],[10,"10 minutos antes"],[30,"30 minutos antes"],
+ [60,"1 hora antes"],[180,"3 horas antes"],[1440,"1 dia antes"]
+];
+const reminderOffsets=reminderOptions.map(([minutes])=>minutes);
 const pad=n=>String(n).padStart(2,"0"), dayKey=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()), today=()=>dayKey(new Date()), dayNum=s=>Date.parse(s+"T00:00:00Z")/86400000;
 const validDay=s=>typeof s==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(s)&&Number.isFinite(dayNum(s))&&new Date(dayNum(s)*86400000).toISOString().slice(0,10)===s;
 const newHabit=(title,target,unit)=>({id:crypto.randomUUID(),title,target,unit,counts:{}});
@@ -13,7 +18,7 @@ function validBackup(d){
  const entries=(arr,max,test)=>Array.isArray(arr)&&arr.length<=max&&arr.every(t=>map(t)&&size(t.id,1,200)&&test(t))&&new Set(arr.map(t=>t.id)).size===arr.length;
  if(!map(d)||d.version!==1||!validDay(d.created)||!size(d.name,1,40))return false;
  if(d.pugPhoto!==undefined&&!validPugPhoto(d.pugPhoto))return false;
- if(!entries(d.tasks,10000,t=>size(t.title,1,160)&&size(t.notes??"",0,4000)&&validDay(t.date)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t.time)&&repeats.includes(t.repeat)&&integer(t.priority,0,2)&&[-1,0,10,30,60].includes(t.reminder)&&dates(t.done,v=>typeof v==="boolean")))return false;
+ if(!entries(d.tasks,10000,t=>size(t.title,1,160)&&size(t.notes??"",0,4000)&&validDay(t.date)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t.time)&&repeats.includes(t.repeat)&&integer(t.priority,0,2)&&reminderOffsets.includes(t.reminder)&&dates(t.done,v=>typeof v==="boolean")))return false;
  if(!entries(d.habits,500,h=>size(h.title,1,80)&&integer(h.target,1,999)&&size(h.unit,0,30)&&dates(h.counts,v=>integer(v,0,999))))return false;
  if(!dates(d.devotional??{},v=>size(v,0,10000))||!dates(d.checkins??{},v=>map(v)&&(v.mood===undefined||integer(v.mood,0,4))&&(v.energy===undefined||integer(v.energy,0,2))))return false;
  if(!dates(d.workouts??{},p=>Array.isArray(p)&&p.length<=100&&new Set(p.map(x=>x.exercise)).size===p.length&&p.every(x=>CONTENT.catalog.some(e=>e.id===x.exercise)&&integer(x.sets,1,10)&&integer(x.reps,0,100)&&integer(x.seconds,0,3600)&&(x.reps+x.seconds)>0&&integer(x.rest,0,600)&&size(x.load,0,40)&&Array.isArray(x.done)&&x.done.length<=x.sets&&x.done.every(v=>typeof v==="boolean"))))return false;

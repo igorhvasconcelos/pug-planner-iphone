@@ -42,7 +42,9 @@ struct ConfirmPlannerAlarm: LiveActivityIntent {
         return bytes.withUnsafeBytes { UUID(uuid: $0.loadUnaligned(as: uuid_t.self)) }
     }
     private func items(_ snapshot: [String: Any]) -> [Item] {
-        let cal = Calendar.current, now = Date()
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = .current
+        let now = Date()
         let fmt = DateFormatter()
         fmt.locale = Locale(identifier: "en_US_POSIX")
         fmt.calendar = Calendar(identifier: .gregorian)
@@ -62,8 +64,8 @@ struct ConfirmPlannerAlarm: LiveActivityIntent {
             let elapsed = max(0, cal.dateComponents([.day], from: start, to: cal.startOfDay(for: now)).day ?? 0)
             var dayOffset = step > 0 ? elapsed / step * step : 0
             while let occurrence = cal.date(byAdding: .day, value: dayOffset, to: start),
-                  let due = cal.date(bySettingHour: hm[0], minute: hm[1], second: 0, of: occurrence) {
-                let fire = due.addingTimeInterval(-Double(mins * 60))
+                  let due = cal.date(bySettingHour: hm[0], minute: hm[1], second: 0, of: occurrence),
+                  let fire = ReminderTiming.fireDate(for: due, minutes: mins, calendar: cal) {
                 if fire > now && done[fmt.string(from: occurrence)] != true {
                     var schedule: Alarm.Schedule = .fixed(fire)
                     var sig = "fixed \(fire.timeIntervalSince1970)"

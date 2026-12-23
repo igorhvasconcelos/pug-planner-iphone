@@ -36,6 +36,16 @@ const bridge=window.webkit?.messageHandlers?.planner;
 function native(action,values={}){if(bridge){bridge.postMessage({action,...values});return true}return false}
 const key="pt.pugplanner.v1";let data=JSON.parse(localStorage.getItem(key)||"null")||fresh();
 function save(sync=false){const json=JSON.stringify(data);localStorage.setItem(key,json);native("persist",{json});if(sync)reschedule()}
+function saveCheckin(date,field,value){
+ const previous=data.checkins;
+ const entry={...previous?.[date],[field]:value,updated:Date.now()};
+ data.checkins={...previous,[date]:entry};
+ try{save()}catch(error){
+   if(previous)data.checkins=previous;
+   else delete data.checkins;
+   throw error;
+ }
+}
 function reschedule(){native("sync",{tasks:data.tasks,focus:data.focusRunning?data.focusEnd:0,training:data.trainingEnd||0,speech:data.speechEnabled!==false,locale:data.voiceLocale||"pt-PT"})}
 function parseText(raw){
  const lines=raw.trim().split(/\n+/).map(s=>s.trim()).filter(Boolean);

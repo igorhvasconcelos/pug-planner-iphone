@@ -32,7 +32,12 @@ function exercise(x){
    save();exercise(x);
  }));
  const detail=[["Preparação",x.start],["Postura",x.cue],["Respiração",x.breath],["Cadência",x.cadence],["Limites",x.limit]];
- openSheet(x.name,[shortDemo(CONTENT.videos[x.id],x.name,CONTENT.poses[x.id]),heading("Zonas trabalhadas"),row(...x.areas.map(area=>el("span","area-chip",area))),heading("Como executar"),el("div","feature-list exercise-steps",
+ const demo=x.id==="out_taichi"?
+   panel("sage",heading("Tai Chi · oito movimentos"),
+     txt("Cerca de 4 min · Sequência lenta em espelho para seguir os movimentos dos braços e dos pés."),
+     link("Ver demonstração da Yogalily no YouTube","https://www.youtube.com/watch?v=EUcxq8eWke8")):
+   shortDemo(CONTENT.videos[x.id],x.name,CONTENT.poses[x.id]);
+ openSheet(x.name,[demo,heading("Zonas trabalhadas"),row(...x.areas.map(area=>el("span","area-chip",area))),heading("Como executar"),el("div","feature-list exercise-steps",
    ...detail.map(([k,v])=>el("div","",el("strong","",k),txt(v)))),
    personal.music?link("Ouvir playlist pessoal",personal.music):null,links,
 btn("＋ Adicionar ao treino de "+trainingDay,()=>addTraining(x),"primary full-width")],

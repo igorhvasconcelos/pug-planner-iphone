@@ -121,3 +121,9 @@ Se o repositório já contém a versão **1.11.3**, extrai o ZIP em Windows e at
 1. Em **App**, carrega **App.swift** e **Info.plist**.
 2. Em **App/Interface**, carrega **index.html**, **android.js**, **reminders.js**, **settings.js**, **training.js**, **ui.js** e os novos **herbario.css** e **herbario.js**.
 3. Na aba **Actions**, usa a compilação iniciada pelo último commit. No Sideloadly, instala o novo IPA por cima da versão anterior com o mesmo Apple ID e identificador efetivo. Para exportar uma cópia antes da atualização, abre **Pug e definições → Cópia de segurança**.
+
+## Atualização 1.12.1
+
+Em **Bem-estar**, o humor e a energia ficam guardados por dia. Abre **Histórico de bem-estar** para consultar os dias com registos. As cópias JSON incluem os registos.
+
+Em **Meditação**, as cinco aulas de yoga e Pilates abrem no YouTube. A ficha de **Tai Chi** abre uma sequência em espelho de cerca de quatro minutos. Oito fichas de musculação ganharam demonstrações locais de 3 a 10 segundos. Consulta as fontes no [inventário de demonstrações](DEMONSTRACOES.md).

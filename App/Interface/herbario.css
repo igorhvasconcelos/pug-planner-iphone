@@ -233,6 +233,11 @@ nav button[aria-current="page"] .tile canvas { filter: invert(1); opacity: 1; }
 .practice summary::-webkit-details-marker { display: none; }
 .practice[open] .feature-arrow { transform: rotate(90deg); }
 .practice-steps { margin: 0 0 12px; padding-left: 31px; display: grid; gap: 8px; color: var(--muted); }
+.checkin-history { display: block; }
+.checkin-history summary { cursor: pointer; font-weight: 650; }
+.checkin-history[open] summary { margin-bottom: 8px; }
+.checkin-entry, .practice-video { padding: 8px 3px; }
+.practice-video .action { display: inline-flex; align-items: center; padding-inline: 0; border: 0; background: transparent; }
 .focus-task { grid-template-columns: auto minmax(0,1fr); align-items: center; }
 .focus-task select { border: 0; background: var(--card); padding: 5px 25px 5px 0; }
 .focus-card { justify-items: stretch; }

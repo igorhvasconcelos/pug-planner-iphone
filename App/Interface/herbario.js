@@ -12,7 +12,7 @@ const pageDetails = {
   Receitas: ["Receitas", "As tuas receitas guardadas.", "Explorar"],
   "Meu pet": ["Meu pet", "Cuidados, vacinas e dicas.", "Explorar"],
   Comportamentos: ["Comportamentos e dicas", "Cuidados para o teu cão ou gato.", "Meu pet"],
-  Meditação: ["Meditação", "Três práticas escritas para começar.", "Bem-estar"],
+  Meditação: ["Meditação", "Práticas guiadas, yoga e Pilates.", "Bem-estar"],
   Devocional: ["Devocional", "Reflexão, oração ou intenção e notas.", "Bem-estar"],
   Pug: ["O teu Pug", "Aparência, voz, alarmes e cópia de segurança.", "Hoje"]
 };
@@ -180,7 +180,7 @@ function explore() {
       feature("Receitas", "Tradicionais e saudáveis", "book", "clay", () => go("Receitas")),
       feature("Meu pet", "Cuidados, vacinas e dicas", "paw", "sage", () => go("Meu pet"))),
     features("Para a mente",
-      feature("Meditação", "Três práticas escritas", "leaf", "lilac", () => go("Meditação")),
+      feature("Meditação", "Práticas e vídeos", "leaf", "lilac", () => go("Meditação")),
       feature("Devocional", "Reflexão e nota do dia", "book", "sand", () => go("Devocional"))),
     features("O teu Pug",
       pugSettings));

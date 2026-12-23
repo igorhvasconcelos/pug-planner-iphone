@@ -215,13 +215,32 @@ function habitForm(h){
      if(confirm("Eliminar este hábito e o seu histórico?")){data.habits=data.habits.filter(x=>x!==h);save();closeSheet();render()}
    },"danger full-width"):null);
 }
-function wellbeing(){let d=today(),check=(data.checkins??={})[d]??={},mode=select(modes,data.homeMode??2);mode.onchange=()=>{data.homeMode=mode.selectedIndex;save();render()};
+const moodLabels=["Muito em baixo","Em baixo","Razoável","Bem","Muito bem"];
+const energyLabels=["Baixa","Média","Alta"];
+function checkinHistory(){
+ const days=Object.entries(data.checkins||{})
+   .filter(([date,entry])=>validDay(date)&&(moodLabels[entry?.mood]||energyLabels[entry?.energy]))
+   .sort(([a],[b])=>b.localeCompare(a));
+ const entries=days.map(([date,entry])=>el("div","checkin-entry",
+   el("strong","",dateWords(date)),txt([
+     moodLabels[entry.mood]&&"Humor · "+moodLabels[entry.mood],
+     energyLabels[entry.energy]&&"Energia · "+energyLabels[entry.energy]
+   ].filter(Boolean).join("  |  "))));
+ return el("details","card checkin-history",el("summary","","Histórico de bem-estar"),
+   entries.length?el("div","feature-list",...entries):txt("Os teus registos diários aparecem aqui."));
+}
+function wellbeing(){let d=today(),check=data.checkins?.[d]||{},mode=select(modes,data.homeMode??2);mode.onchange=()=>{data.homeMode=mode.selectedIndex;save();render()};
  function choices(key,opts){return el("div","checkin-choices "+key,...opts.map((s,i)=>{
-   const b=btn("",()=>{check[key]=i;check.updated=Date.now();save();render()},check[key]===i?"selected":"");
+   const b=btn("",()=>{
+     try{saveCheckin(today(),key,i)}
+     catch{notice("Não foi possível guardar o registo de bem-estar.");return}
+     render();
+     notice("Registo de bem-estar guardado.");
+   },check[key]===i?"selected":"");
    if(key==="mood")b.append(glyph("mood"+i));
    b.append(el("small","",s));b.setAttribute("aria-label",s);b.setAttribute("aria-pressed",check[key]===i);return b;
  }))}
- page.append(card(heading("Organização do dia"),labeledControl("Como queres organizar o dia?",pills(mode,["Autocuidado","Trabalho","Misto"])),heading("Como te sentes?"),choices("mood",["Muito em baixo","Em baixo","Razoável","Bem","Muito bem"]),el("strong","field-label","Energia"),choices("energy",["Baixa","Média","Alta"]),check.updated?el("small","","Registado hoje às "+new Date(check.updated).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"})):null),el("section","card evergreen",el("small","kicker","Reflexão do dia · "+["Autocuidado","Trabalho","Misto"][data.homeMode??2]),txt(([["O teu ritmo também merece cuidado.", "Uma pausa pode ser o próximo passo.", "Hoje, reserva um pequeno momento para ti.", "Descansar também faz parte do caminho.", "Não precisas de fazer tudo para ter um bom dia.", "Escolhe um gesto de cuidado que caiba no teu dia.", "Começa por aquilo de que precisas agora."], ["Escolhe uma prioridade e dá-lhe espaço.", "Uma coisa de cada vez também é progresso.", "Um pequeno começo vale mais do que um plano perfeito.", "Deixa margem entre duas tarefas.", "Uma pausa pode ajudar a recuperar a atenção.", "Terminar uma etapa já conta.", "Define o próximo passo, não o caminho inteiro."], ["O dia tem espaço para fazer e para cuidar.", "O importante também inclui o teu bem-estar.", "Planeia com intenção e deixa espaço para a vida.", "Um passo pequeno continua a ser um passo.", "Podes ajustar o plano à energia de hoje.", "Fazer menos, com atenção, também conta.", "Entre uma tarefa e outra, lembra-te de ti."]])[data.homeMode??2][(dayNum(d)%7+7)%7]),txt(["Hoje, começa por um gesto de cuidado.","Escolhe uma tarefa essencial e um bloco de foco.","Equilibra uma prioridade com um momento para ti."][data.homeMode??2])),el("div","row spread",heading("Hábitos essenciais"),btn("Ajustar",()=>go("Hábitos"),"compact")), ...data.habits.filter(h=>/água|hidrata|pausa|descans|^ler$|leitura/i.test(h.title)).map(habitCard),heading("Tempo para ti"),el("div","shortcuts",shortcut("Treinos","Move-te","weight","sage",()=>go("Fitness")),shortcut("Meditação","3 práticas","leaf","lilac",()=>go("Meditação")),shortcut("Devocional","Do dia","book","sand",()=>go("Devocional"))))}
+ page.append(card(heading("Organização do dia"),labeledControl("Como queres organizar o dia?",pills(mode,["Autocuidado","Trabalho","Misto"])),heading("Como te sentes?"),choices("mood",moodLabels),el("strong","field-label","Energia"),choices("energy",energyLabels),check.updated?el("small","","Registado hoje às "+new Date(check.updated).toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"})):null),checkinHistory(),el("section","card evergreen",el("small","kicker","Reflexão do dia · "+["Autocuidado","Trabalho","Misto"][data.homeMode??2]),txt(([["O teu ritmo também merece cuidado.", "Uma pausa pode ser o próximo passo.", "Hoje, reserva um pequeno momento para ti.", "Descansar também faz parte do caminho.", "Não precisas de fazer tudo para ter um bom dia.", "Escolhe um gesto de cuidado que caiba no teu dia.", "Começa por aquilo de que precisas agora."], ["Escolhe uma prioridade e dá-lhe espaço.", "Uma coisa de cada vez também é progresso.", "Um pequeno começo vale mais do que um plano perfeito.", "Deixa margem entre duas tarefas.", "Uma pausa pode ajudar a recuperar a atenção.", "Terminar uma etapa já conta.", "Define o próximo passo, não o caminho inteiro."], ["O dia tem espaço para fazer e para cuidar.", "O importante também inclui o teu bem-estar.", "Planeia com intenção e deixa espaço para a vida.", "Um passo pequeno continua a ser um passo.", "Podes ajustar o plano à energia de hoje.", "Fazer menos, com atenção, também conta.", "Entre uma tarefa e outra, lembra-te de ti."]])[data.homeMode??2][(dayNum(d)%7+7)%7]),txt(["Hoje, começa por um gesto de cuidado.","Escolhe uma tarefa essencial e um bloco de foco.","Equilibra uma prioridade com um momento para ti."][data.homeMode??2])),el("div","row spread",heading("Hábitos essenciais"),btn("Ajustar",()=>go("Hábitos"),"compact")), ...data.habits.filter(h=>/água|hidrata|pausa|descans|^ler$|leitura/i.test(h.title)).map(habitCard),heading("Tempo para ti"),el("div","shortcuts",shortcut("Treinos","Move-te","weight","sage",()=>go("Fitness")),shortcut("Meditação","Práticas e vídeos","leaf","lilac",()=>go("Meditação")),shortcut("Devocional","Do dia","book","sand",()=>go("Devocional"))))}
 function devotional(){let r=reading(devDay),note=area(data.devotional?.[devDay]||"",10000);note.oninput=()=>{(data.devotional??={})[devDay]=note.value;save()};page.append(dayPicker(devDay,v=>{devDay=v;render()}),el("section","card evergreen",el("small","kicker","Reflexão"),heading(r[0]),...r[1].split("\n\n").map(txt)),panel("sand",heading("Oração ou intenção"),txt(r[2])),card(heading("Reflexão pessoal"),txt(r[3]),field("A tua nota",note),txt("Guardada automaticamente neste dispositivo.")))}
 function link(label,url){let a=el("a","action",label);try{if(new URL(url).protocol!=="https:")throw Error();a.href=url;a.target="_blank";a.rel="noopener noreferrer";a.onclick=e=>{if(native("open",{url}))e.preventDefault()}}catch{a.removeAttribute("href")}return a}
 function meditation(){
@@ -239,6 +258,22 @@ function meditation(){
  }
  list.firstElementChild.open=true;
  page.append(list);
+ const classes=[
+   ["Yoga dinâmico","sage",[
+     ["Yoga Matinal — Começar o Dia Bem","bjIaBMaI3bk","20 min · Prática fluida para começar o dia."],
+     ["Yoga para Iniciantes — Aula Completa","1BEJVlOnb_o","30 min · Aquecimento, Saudação ao Sol e posturas de Guerreiro."],
+     ["Yoga para iniciantes: aprenda do jeito certo","30Dv2g5WXiA","Posturas passo a passo, com atenção ao alinhamento."]
+   ]],
+   ["Pilates dinâmico","lilac",[
+     ["Pilates Passo a Passo em Casa","8fWcOdaIM8U","Iniciantes · Exercícios no tapete, sem saltos."],
+     ["Pilates em Casa do Zero — Aula 1","vcBkGzUPl3Q","Exercícios em pé para mobilidade, equilíbrio e força."]
+   ]]
+ ];
+ for(const [title,tone,videos] of classes){
+   const lessons=videos.map(([name,id,description])=>el("div","practice-video",
+     link(name,"https://www.youtube.com/watch?v="+id),txt(description)));
+   page.append(panel(tone,heading(title),el("div","feature-list",...lessons)));
+ }
 }
 function remaining(end){return Math.max(0,Math.ceil((end-Date.now())/1000))}
 function displayTime(sec){return pad(Math.floor(sec/60))+":"+pad(sec%60)}

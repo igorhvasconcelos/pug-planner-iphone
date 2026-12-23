@@ -2,11 +2,19 @@ name: Build unsigned IPA
 on:
   push:
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Runner macOS
+        type: choice
+        default: macos-latest
+        options:
+          - macos-latest
+          - macos-26-intel
 permissions:
   contents: read
 jobs:
   build:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
